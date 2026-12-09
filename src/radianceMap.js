@@ -7,8 +7,10 @@ module.exports = function (data, sign, {p1 = 6, p2 = 1.5, p3 = 2} = {}) {
   let size = [width, height]
   let done = {}
 
+  let hasVertex = ([x, y]) => x >= 0 && x < width && y >= 0 && y < height
+
   let getMirroredVertex = (v) => {
-    if (v[0] >= 0 && v[0] < width && v[1] >= 0 && v[1] < height) return v
+    if (hasVertex(v)) return v
     return v.map((z, i) =>
       z < 0 ? -z - 1 : z >= size[i] ? 2 * size[i] - z - 1 : z,
     )
@@ -22,7 +24,11 @@ module.exports = function (data, sign, {p1 = 6, p2 = 1.5, p3 = 2} = {}) {
       let [v, d] = queue.shift()
       let mv = getMirroredVertex(v)
 
-      map[mv[1]][mv[0]] += mv !== v ? p3 : p2 / ((d / p1) * 6 + 1)
+      // On a board smaller than the reach, the mirror image can be off the
+      // board as well.
+      if (hasVertex(mv)) {
+        map[mv[1]][mv[0]] += mv !== v ? p3 : p2 / ((d / p1) * 6 + 1)
+      }
 
       for (let n of getNeighbors(v)) {
         if (
