@@ -25,13 +25,22 @@
   "devDependencies": {
     "@sabaki/shudan": "^1.5.3",
     "preact": "^10.3.1",
+    "prettier": "^3.10.2",
     "tap": "^21.7.4",
     "webpack": "^5.74.0",
     "webpack-cli": "^7.2.2"
   },
   "scripts": {
     "test": "tap --allow-incomplete-coverage tests/*.test.js",
+    "format": "prettier \"**/*.{js,md}\" --write",
+    "format-check": "prettier \"**/*.{js,md}\" --check",
     "build-demo": "webpack --entry ./demo/main.js -o ./demo --output-filename bundle.js --progress --mode production",
     "watch-demo": "webpack --entry ./demo/main.js -o ./demo --output-filename bundle.js --progress --mode development --watch"
+  },
+  "prettier": {
+    "semi": false,
+    "singleQuote": true,
+    "bracketSpacing": false,
+    "proseWrap": "always"
   }
 }
