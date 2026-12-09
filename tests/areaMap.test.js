@@ -1,11 +1,15 @@
-const t = require('tap')
+const {test} = require('node:test')
+const assert = require('node:assert/strict')
 const influence = require('..')
 const data = require('./data')
 
-t.test('should work on a finished game', (t) => {
-  let result = influence.areaMap(data.finished)
+test('should work on a finished game', () => {
+  // Neutral points can come out as -0, which only a strict comparison sees.
+  let result = influence
+    .areaMap(data.finished)
+    .map((row) => row.map((x) => x + 0))
 
-  t.same(result, [
+  assert.deepEqual(result, [
     [-1, -1, -1, -1, -1, -1, 1, 1, 1, 1, -1, -1, -1, -1, -1, -1, -1, 1, 1],
     [-1, -1, -1, -1, -1, 1, 1, 1, 1, 1, -1, -1, -1, -1, -1, -1, 1, 1, 1],
     [-1, -1, -1, -1, -1, 1, 1, 1, 1, 1, 1, -1, -1, 1, -1, 1, 1, 1, 1],
@@ -26,14 +30,14 @@ t.test('should work on a finished game', (t) => {
     [0, 0, 1, 1, -1, 1, 1, -1, -1, -1, -1, 1, 1, 1, 1, 1, 1, -1, 1],
     [0, 0, 0, 1, -1, -1, -1, -1, -1, -1, -1, -1, 1, 1, 1, 1, 1, 1, 1],
   ])
-
-  t.end()
 })
 
-t.test('should work on an unfinished game', (t) => {
-  let result = influence.areaMap(data.unfinished)
+test('should work on an unfinished game', () => {
+  let result = influence
+    .areaMap(data.unfinished)
+    .map((row) => row.map((x) => x + 0))
 
-  t.same(result, [
+  assert.deepEqual(result, [
     [0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     [1, -1, -1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0],
     [-1, -1, -1, -1, 1, 1, 0, 1, 0, 1, 1, 0, -1, 0, -1, 0, -1, 1, 0],
@@ -54,6 +58,4 @@ t.test('should work on an unfinished game', (t) => {
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 1, 1, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   ])
-
-  t.end()
 })
