@@ -3,6 +3,9 @@
   "version": "1.2.2",
   "description": "Simple static heuristics for estimating influence maps on Go positions.",
   "main": "./src/main.js",
+  "files": [
+    "src"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/SabakiHQ/influence.git"
