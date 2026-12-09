@@ -165,6 +165,38 @@ for (let name in discreteMaps) {
   })
 }
 
+test('should give a symmetric map for a symmetric position', () => {
+  // Black above, White below, the same on the left and on the right.
+  let board = [...Array(9)].map((_) => Array(9).fill(0))
+
+  for (let [x, y, sign] of [
+    [2, 2, 1],
+    [6, 2, 1],
+    [4, 3, 1],
+    [2, 6, -1],
+    [6, 6, -1],
+    [4, 5, -1],
+  ]) {
+    board[y][x] = sign
+  }
+
+  let result = influence.map(board)
+  let close = (a, b) => Math.abs(a - b) < 1e-12
+
+  for (let y = 0; y < 9; y++) {
+    for (let x = 0; x < 9; x++) {
+      assert.ok(
+        close(result[y][x], result[y][8 - x]),
+        `left/right at ${x}, ${y}`,
+      )
+      assert.ok(
+        close(result[y][x], -result[8 - y][x]),
+        `top/bottom at ${x}, ${y}`,
+      )
+    }
+  }
+})
+
 test('should fill the gaps between areas along the edge', () => {
   // Two black stones on the third line with a white stone peeping at the gap:
   // the points under the stones are Black's, and so are the ones under the gap.
