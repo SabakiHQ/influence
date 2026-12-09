@@ -82,7 +82,7 @@ module.exports = function (
 
       let distance = Math.min(x, y, width - x - 1, height - y - 1)
 
-      if (distance <= 2 && sign !== 0) {
+      if (distance <= 2 && sign === 0) {
         let signedNeighbors = neighbors.filter(
           ([i, j]) => map[j] && map[j][i] !== 0,
         )
@@ -99,6 +99,7 @@ module.exports = function (
               ? average(signedNeighbors.map(([i, j]) => map[j][i]))
               : s
             sign = s
+            friendlyNeighbors = signedNeighbors
           }
         }
       }

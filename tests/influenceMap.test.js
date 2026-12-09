@@ -87,3 +87,95 @@ test('should not have holes or single point areas', () => {
     }
   }
 })
+
+// X: Black's, O: White's, .: nobody's
+const discreteMaps = {
+  finished: [
+    'OOOOOOXXXXOOOOOOOXX',
+    'OOOOOXXXXXOOOOOOXXX',
+    'OOOOOXXXXXXOOXOXXXX',
+    'OOOOOOXXXOXXXXXXXXX',
+    'OOOOOOOXX.XX..XXXXX',
+    'OOOOOOOX.OOXOO.XXXX',
+    'OOOOOXXXXXXXXOOOXXX',
+    'OOOXXXXOOX.XO.XOOOX',
+    'OOOOXXX.OXOOOOOXXXX',
+    'OOOXXOOOOXXXOOOOXOO',
+    'OOOOXXXOOOXOOOOXXOO',
+    'OXO.OOOOOOXOOOOXOOO',
+    'XXXXOXXXOXXXO.OXOO.',
+    'XXOXXOOXOXXXOXOXXOX',
+    'X.OXX.XXOO.XOXOXOOO',
+    'XXXXXXXXXOOXOOXOOOO',
+    'XXXXXXXXOOOOXXXXOOO',
+    'XXXXOXXOOOOXXXXXXOX',
+    'XXXXOOOOOOOOXXXXXXX',
+  ],
+  middle: [
+    'XXOOOOOOOOOOOOOOOXX',
+    'XXOOOOOOOOOOOOOOOXX',
+    'XXXOOOOOOOOOOOOOOXX',
+    'XXOOOOOOOOOOOOOOXXX',
+    'XX..OOOOOOOOOO..XXX',
+    'XXXXOOOOOOOO..XXXXX',
+    '..OXOO.....OOO.OXXX',
+    'OOOOXXXXXXX..OOO.XX',
+    'OOO.X.XXX.XXX.XOOXX',
+    'OOO....X...XXXXXOOX',
+    'OOO......OOOO.XOOXX',
+    'OOO....XXX.O.XXXXXX',
+    'OOO.....XX.OOOOX.OO',
+    'OOO......XX..XXX.OO',
+    'OOO......XXOO..OOOO',
+    'XXXX.....XXOOOO.XXX',
+    'XXXXXXX..XXOOOXXXXX',
+    'XXXXXXXXXXXOOOXXXXX',
+    'XXXXXXXXXXXOOOXXXXX',
+  ],
+  unfinished: [
+    '.OO.XXXXXXX.OOOOO..',
+    'XOO.XXXXXXX.OOOOO..',
+    'OOOOXX.XXXX.OOOOOXX',
+    'OOOOOOOX.O.OOOOOXXX',
+    'OOOOXXXOOOOOOOOXXXX',
+    'OOOO.X.OO.OOOOOX.XX',
+    'OOXOXXXO.XXOO.XXO.X',
+    '.X.O.OXO.XOX..X.O.X',
+    '...O.OXXXXOOOOXXXO.',
+    '..XXXOOXXXX.OOXXOOO',
+    'OOOOX..XXXXOOXXXXOO',
+    'OOXXXX.OXX.OOXXXXOO',
+    'OO...OOOOOOOOXXXXOO',
+    'OOOOOOOOOOOOOOXXOOO',
+    '..XO..XOOOOOOXOOXXO',
+    'XXX.XXX.OOOO.X.XXX.',
+    'XXXXXXX.OOOOXXXXXXX',
+    'XXXXXXX.OOOXXXXXXXX',
+    'XXXXXXX.OOOXXXXXXXX',
+  ],
+}
+
+for (let name in discreteMaps) {
+  test(`should give the expected discrete map of the ${name} game`, () => {
+    let result = influence
+      .map(data[name], {discrete: true})
+      .map((row) => row.map((x) => (x > 0 ? 'X' : x < 0 ? 'O' : '.')).join(''))
+
+    assert.deepEqual(result, discreteMaps[name])
+  })
+}
+
+test('should fill the gaps between areas along the edge', () => {
+  // Two black stones on the third line with a white stone peeping at the gap:
+  // the points under the stones are Black's, and so are the ones under the gap.
+  let board = [...Array(9)].map((_) => Array(9).fill(0))
+
+  board[6][3] = board[6][5] = 1
+  board[5][4] = -1
+  board[2][2] = board[2][6] = -1
+
+  let result = influence.map(board, {discrete: true})
+
+  assert.deepEqual(result[8].slice(3, 6), [1, 1, 1])
+  assert.deepEqual(result[7].slice(3, 6), [1, 1, 1])
+})
