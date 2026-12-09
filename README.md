@@ -16,6 +16,28 @@ Then require it as follows:
 const influence = require('@sabaki/influence')
 ```
 
+## How it works
+
+These are home-grown heuristics, not an implementation of a published algorithm.
+They are cheap and static: nothing is read out, and every stone counts as alive.
+
+- [`areaMap`](#influenceareamapdata) flood-fills every empty region. If all the
+  stones around it have the same color, the region belongs to that color.
+- [`nearestNeighborMap`](#influencenearestneighbormapdata-sign) is the Manhattan
+  distance from each vertex to the nearest stone of one color.
+- [`radianceMap`](#influenceradiancemapdata-sign-options) lets every chain of
+  one color radiate for `p1` steps, through anything but stones of the other
+  color. A vertex `d` steps away receives `p2 / (6 * d / p1 + 1)`. Radiance that
+  would leave the board is mirrored back onto it, where each step counts `p3`,
+  so stones near the edge weigh more there.
+- [`map`](#influencemapdata-options) starts from the area map. Every vertex that
+  is still undecided goes to the color whose nearest stone is closer, provided
+  that stone is within `maxDistance` and that color's radiance there reaches
+  `minRadiance`; the radiance is the strength. Then single points and ragged
+  edges are removed, gaps between two areas of one color along the edge are
+  filled, the values are blurred and scaled to between `-1` and `1`, and a last
+  area pass gives enclosed neutral regions to their owner.
+
 ## API
 
 ### Board Data
@@ -53,7 +75,8 @@ denotes a white stone, `1` a black stone, and `0` represents an empty vertex
   - `minRadiance` `<Number>` _(optional)_ - Default: `2`
 
     Only assigns a non-zero number to a vertex if the vertex has radiance in its
-    corresponding color greater or equal to `minRadiance`.
+    corresponding color, rounded to an integer, greater or equal to
+    `minRadiance`.
 
 Returns an array of arrays of the same size as `data`. Each entry is a number
 between `-1` and `1` inclusive. A negative number corresponds to white influence
@@ -81,7 +104,8 @@ Returns an array of arrays of the same size as `data`. Each entry is either
 
 Returns an array of arrays of the same size as `data`. Each entry is an
 non-negative integer which denotes the Manhattan distance to the nearest stone
-with the color given by `sign`. `-1` denotes white and `1` corresponds to black.
+with the color given by `sign`, or `Infinity` if there is no such stone. `-1`
+denotes white and `1` corresponds to black.
 
 ### `influence.radianceMap(data, sign[, options])`
 
@@ -104,8 +128,8 @@ initially and how it diminishes.
 
 ## Build Demo
 
-Make sure you have Node.js v12 and npm installed. First, clone this repository
-via Git, then install all dependencies with npm:
+Make sure you have a current Node.js and npm installed. First, clone this
+repository via Git, then install all dependencies with npm:
 
 ```
 $ git clone https://github.com/SabakiHQ/influence
