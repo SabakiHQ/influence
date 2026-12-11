@@ -82,7 +82,7 @@ module.exports = function (
 
       let distance = Math.min(x, y, width - x - 1, height - y - 1)
 
-      if (distance <= 2 && sign !== 0) {
+      if (distance <= 2 && sign === 0) {
         let signedNeighbors = neighbors.filter(
           ([i, j]) => map[j] && map[j][i] !== 0,
         )
@@ -98,16 +98,28 @@ module.exports = function (
             map[y][x] = !discrete
               ? average(signedNeighbors.map(([i, j]) => map[j][i]))
               : s
-            sign = s
           }
         }
       }
+    }
+  }
 
-      // Blur
+  // Blur
 
-      if (!discrete && sign !== 0) {
+  if (!discrete) {
+    let sharp = map.map((row) => [...row])
+
+    for (let x = 0; x < width; x++) {
+      for (let y = 0; y < height; y++) {
+        let sign = Math.sign(sharp[y][x])
+        if (areamap[y][x] !== 0 || sign === 0) continue
+
+        let friendlyNeighbors = getNeighbors([x, y]).filter(
+          ([i, j]) => sharp[j] && Math.sign(sharp[j][i]) === sign,
+        )
+
         map[y][x] = average(
-          [[x, y], ...friendlyNeighbors].map(([i, j]) => map[j][i]),
+          [[x, y], ...friendlyNeighbors].map(([i, j]) => sharp[j][i]),
         )
       }
     }

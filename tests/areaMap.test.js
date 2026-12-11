@@ -4,10 +4,7 @@ const influence = require('..')
 const data = require('./data')
 
 test('should work on a finished game', () => {
-  // Neutral points can come out as -0, which only a strict comparison sees.
-  let result = influence
-    .areaMap(data.finished)
-    .map((row) => row.map((x) => x + 0))
+  let result = influence.areaMap(data.finished)
 
   assert.deepEqual(result, [
     [-1, -1, -1, -1, -1, -1, 1, 1, 1, 1, -1, -1, -1, -1, -1, -1, -1, 1, 1],
@@ -33,9 +30,7 @@ test('should work on a finished game', () => {
 })
 
 test('should work on an unfinished game', () => {
-  let result = influence
-    .areaMap(data.unfinished)
-    .map((row) => row.map((x) => x + 0))
+  let result = influence.areaMap(data.unfinished)
 
   assert.deepEqual(result, [
     [0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],

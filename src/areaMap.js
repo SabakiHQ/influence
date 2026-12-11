@@ -36,7 +36,7 @@ module.exports = function (data) {
       }
 
       for (let [cx, cy] of chain) {
-        map[cy][cx] = sign * indicator
+        map[cy][cx] = indicator === 0 ? 0 : sign
       }
     }
   }
